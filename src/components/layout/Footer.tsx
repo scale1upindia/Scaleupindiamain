@@ -41,7 +41,7 @@ export function Footer() {
               <strong className="text-white">Ideal Corporate Synergy LLP</strong>. Connecting businesses, capital, and strategic visionaries.
             </p>
             <div className="pt-2">
-              <Image src="/ics-logo.svg" alt="ICS LLP" width={180} height={36} className="h-6 w-auto opacity-80" />
+              <Image src="/ics-logo-white.svg" alt="Ideal Corporate Synergy LLP (ICS)" width={200} height={38} className="h-7 w-auto opacity-95" />
             </div>
           </div>
 

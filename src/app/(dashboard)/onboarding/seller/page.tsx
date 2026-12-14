@@ -4,16 +4,24 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import {
-  Building2,
   CheckCircle2,
   Save,
   AlertCircle,
   Loader2,
   Lock,
   ArrowLeft,
+  RotateCcw,
 } from "lucide-react";
 import { OnboardingDossier, BusinessType } from "@/types/seller";
 import { OnboardingTypeSwitcher } from "@/components/onboarding/OnboardingTypeSwitcher";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
+
+const INTENT_OPTIONS = [
+  { value: "FULL_SALE", label: "100% Buyout / Full Sale" },
+  { value: "PARTIAL_STAKE_SALE", label: "Equity Dilution / Partial Stake" },
+  { value: "INVESTMENT", label: "Growth Investment" },
+  { value: "ASSET_SALE", label: "Asset Sale" },
+];
 
 const BUSINESS_TYPES: { value: BusinessType; label: string }[] = [
   { value: "PRIVATE_LIMITED", label: "Private Limited" },
@@ -24,13 +32,25 @@ const BUSINESS_TYPES: { value: BusinessType; label: string }[] = [
   { value: "OTHER", label: "Other" },
 ];
 
-const INTENT_OPTIONS = [
-  { value: "FULL_SALE", label: "Full Business Sale" },
-  { value: "PARTIAL_STAKE_SALE", label: "Partial Stake Sale" },
-  { value: "INVESTMENT", label: "Investment / Funding" },
-  { value: "JOINT_VENTURE", label: "Joint Venture" },
-  { value: "STRATEGIC_PARTNERSHIP", label: "Strategic Partnership" },
-  { value: "ASSET_SALE", label: "Asset Sale" },
+const REGULATORY_OPTIONS = [
+  "None",
+  "ROC / MCA",
+  "DPIIT Startup India",
+  "FSSAI",
+  "RBI",
+  "SEBI",
+  "ISO Certified",
+  "Other",
+];
+
+const ASSET_TYPE_OPTIONS = [
+  "Land & Building",
+  "Plant & Machinery",
+  "Industrial Shed / Warehouse",
+  "Complete Running Unit",
+  "Commercial Property",
+  "Brand / Intellectual Property",
+  "Other",
 ];
 
 export default function SellerOnboardingPage() {
@@ -42,18 +62,40 @@ export default function SellerOnboardingPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Simple single-step form fields
+  // Core Promoter & Business Fields
+  const [selectedIntent, setSelectedIntent] = useState("");
   const [legalName, setLegalName] = useState("");
   const [businessType, setBusinessType] = useState<BusinessType>("PRIVATE_LIMITED");
   const [industry, setIndustry] = useState("");
+  const [cin, setCin] = useState("");
+  const [yearEstablished, setYearEstablished] = useState("");
   const [registeredCity, setRegisteredCity] = useState("");
   const [registeredState, setRegisteredState] = useState("");
+  const [businessDescription, setBusinessDescription] = useState("");
+  const [regulatoryRegistration, setRegulatoryRegistration] = useState("");
+  const [netWorth, setNetWorth] = useState("");
+  const [turnover, setTurnover] = useState("");
+  const [employeeCount, setEmployeeCount] = useState("");
+  const [expectedPrice, setExpectedPrice] = useState("");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
-  const [selectedIntent, setSelectedIntent] = useState("FULL_SALE");
-  const [annualRevenue, setAnnualRevenue] = useState("");
-  const [expectedValuation, setExpectedValuation] = useState("");
-  const [businessDescription, setBusinessDescription] = useState("");
+
+  // Registration Toggles
+  const [gstRegistered, setGstRegistered] = useState(false);
+  const [msmeRegistered, setMsmeRegistered] = useState(false);
+  const [epfRegistered, setEpfRegistered] = useState(false);
+  const [esicRegistered, setEsicRegistered] = useState(false);
+
+  // Asset Details
+  const [assetType, setAssetType] = useState("");
+  const [assetPurchaseYear, setAssetPurchaseYear] = useState("");
+  const [assetExpectedPrice, setAssetExpectedPrice] = useState("");
+  const [assetLocation, setAssetLocation] = useState("");
+  const [assetState, setAssetState] = useState("");
+  const [assetDistrict, setAssetDistrict] = useState("");
+
+  // Confirmation
+  const [confirmedTrue, setConfirmedTrue] = useState(false);
 
   const loadDossier = useCallback(async () => {
     try {
@@ -61,7 +103,7 @@ export default function SellerOnboardingPage() {
       const res = await fetch("/api/v1/seller/onboarding");
       const json = await res.json();
       if (!json.success) {
-        throw new Error(json.error?.message || "Failed to load business profile");
+        throw new Error(json.error?.message || "Failed to load promoter profile");
       }
 
       const d: OnboardingDossier = json.data.dossier;
@@ -79,17 +121,37 @@ export default function SellerOnboardingPage() {
         setEmail(user?.email || "");
       }
 
+      let regFromBiz = "";
       if (d.business) {
         setLegalName(d.business.legalName || "");
         setBusinessType(d.business.businessType || "PRIVATE_LIMITED");
         setIndustry(d.business.industry || "");
+        setCin(d.business.cin || "");
+        setYearEstablished(d.business.yearEstablished ? String(d.business.yearEstablished) : "");
         setRegisteredCity(d.business.registeredCity || "");
         setRegisteredState(d.business.registeredState || "");
         setBusinessDescription(d.business.businessDescription || "");
+        setEmployeeCount(
+          d.business.employeeCount !== undefined && d.business.employeeCount !== null
+            ? String(d.business.employeeCount)
+            : ""
+        );
+        setMsmeRegistered(d.business.msmeStatus !== "NONE");
+
+        const regs = d.business.otherRegistrations || [];
+        setGstRegistered(regs.includes("GST_REGISTERED"));
+        setEpfRegistered(regs.includes("EPF_REGISTERED"));
+        setEsicRegistered(regs.includes("ESIC_REGISTERED"));
+        const regEntry = regs.find((r) => r.startsWith("REGULATORY:"));
+        if (regEntry) {
+          regFromBiz = regEntry.replace("REGULATORY:", "");
+          setRegulatoryRegistration(regFromBiz);
+        }
       }
 
       if (d.financials && d.financials.length > 0) {
-        setAnnualRevenue(d.financials[0].revenue ? String(d.financials[0].revenue) : "");
+        setTurnover(d.financials[0].revenue ? String(d.financials[0].revenue) : "");
+        setNetWorth(d.financials[0].netWorth ? String(d.financials[0].netWorth) : "");
       }
 
       if (d.transactionPreferences) {
@@ -97,11 +159,27 @@ export default function SellerOnboardingPage() {
           setSelectedIntent(d.transactionPreferences.intents[0]);
         }
         if (d.transactionPreferences.expectedValuation) {
-          setExpectedValuation(String(d.transactionPreferences.expectedValuation));
+          setExpectedPrice(String(d.transactionPreferences.expectedValuation));
         }
       }
+
+      const draft = (d.draftPayload || {}) as Record<string, any>;
+      if (draft.regulatoryRegistration && !regFromBiz) {
+        setRegulatoryRegistration(draft.regulatoryRegistration);
+      }
+      if (typeof draft.gstRegistered === "boolean") setGstRegistered(draft.gstRegistered);
+      if (typeof draft.msmeRegistered === "boolean") setMsmeRegistered(draft.msmeRegistered);
+      if (typeof draft.epfRegistered === "boolean") setEpfRegistered(draft.epfRegistered);
+      if (typeof draft.esicRegistered === "boolean") setEsicRegistered(draft.esicRegistered);
+      if (draft.assetType) setAssetType(draft.assetType);
+      if (draft.assetPurchaseYear) setAssetPurchaseYear(String(draft.assetPurchaseYear));
+      if (draft.assetExpectedPrice) setAssetExpectedPrice(String(draft.assetExpectedPrice));
+      if (draft.assetLocation) setAssetLocation(draft.assetLocation);
+      if (draft.assetState) setAssetState(draft.assetState);
+      if (draft.assetDistrict) setAssetDistrict(draft.assetDistrict);
+      if (typeof draft.confirmedTrue === "boolean") setConfirmedTrue(draft.confirmedTrue);
     } catch (err: any) {
-      setErrorMessage(err.message || "Failed to load business profile");
+      setErrorMessage(err.message || "Failed to load promoter profile");
     } finally {
       setLoading(false);
     }
@@ -115,7 +193,40 @@ export default function SellerOnboardingPage() {
   const isLocked =
     status === "SUBMITTED" || status === "UNDER_REVIEW" || status === "VERIFIED";
 
+  const handleClear = () => {
+    if (isLocked) return;
+    setSelectedIntent("");
+    setLegalName("");
+    setBusinessType("PRIVATE_LIMITED");
+    setIndustry("");
+    setCin("");
+    setYearEstablished("");
+    setRegisteredCity("");
+    setRegisteredState("");
+    setBusinessDescription("");
+    setRegulatoryRegistration("");
+    setNetWorth("");
+    setTurnover("");
+    setEmployeeCount("");
+    setExpectedPrice("");
+    setGstRegistered(false);
+    setMsmeRegistered(false);
+    setEpfRegistered(false);
+    setEsicRegistered(false);
+    setAssetType("");
+    setAssetPurchaseYear("");
+    setAssetExpectedPrice("");
+    setAssetLocation("");
+    setAssetState("");
+    setAssetDistrict("");
+    setConfirmedTrue(false);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+  };
+
   const saveAllSections = async () => {
+    const intentToSave = selectedIntent || "FULL_SALE";
+
     // 1. Save Promoter Contact Info
     const profileRes = await fetch("/api/v1/seller/profile", {
       method: "POST",
@@ -132,7 +243,23 @@ export default function SellerOnboardingPage() {
       throw new Error(profileJson.error?.message || "Please enter a valid mobile number and email.");
     }
 
-    // 2. Save Business Basic Info (preserving any advanced fields if already set)
+    // 2. Build registration tags
+    const otherRegs: string[] = [];
+    if (gstRegistered) otherRegs.push("GST_REGISTERED");
+    if (epfRegistered) otherRegs.push("EPF_REGISTERED");
+    if (esicRegistered) otherRegs.push("ESIC_REGISTERED");
+    if (regulatoryRegistration && regulatoryRegistration !== "None") {
+      otherRegs.push(`REGULATORY:${regulatoryRegistration}`);
+    }
+
+    const parsedYear = Number(yearEstablished);
+    const currentYear = new Date().getFullYear();
+    const safeYear =
+      parsedYear >= 1800 && parsedYear <= currentYear
+        ? Math.floor(parsedYear)
+        : dossier?.business?.yearEstablished || 2020;
+
+    // 3. Save Business Profile
     const bizRes = await fetch("/api/v1/seller/business", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -140,20 +267,24 @@ export default function SellerOnboardingPage() {
         legalName: legalName.trim(),
         tradeName: dossier?.business?.tradeName || "",
         businessType,
-        cin: dossier?.business?.cin || "",
+        cin: cin.trim().toUpperCase(),
         gstin: dossier?.business?.gstin || "",
         pan: dossier?.business?.pan || "",
         industry: industry.trim(),
         subSector: dossier?.business?.subSector || "",
-        yearEstablished: dossier?.business?.yearEstablished || 2020,
+        yearEstablished: safeYear,
         registeredState: registeredState.trim(),
         registeredCity: registeredCity.trim(),
         operatingLocations: dossier?.business?.operatingLocations || [],
-        employeeCount: dossier?.business?.employeeCount ?? 10,
+        employeeCount: Math.max(0, Math.floor(Number(employeeCount) || 0)),
         businessDescription: businessDescription.trim(),
         website: dossier?.business?.website || "",
-        msmeStatus: dossier?.business?.msmeStatus || "NONE",
-        otherRegistrations: dossier?.business?.otherRegistrations || [],
+        msmeStatus: msmeRegistered
+          ? dossier?.business?.msmeStatus && dossier.business.msmeStatus !== "NONE"
+            ? dossier.business.msmeStatus
+            : "MICRO"
+          : "NONE",
+        otherRegistrations: otherRegs,
       }),
     });
     const bizJson = await bizRes.json();
@@ -161,8 +292,9 @@ export default function SellerOnboardingPage() {
       throw new Error(bizJson.error?.message || "Please check your business details.");
     }
 
-    // 3. Save Revenue (keeps backend financial requirement satisfied without complex tables)
-    const revNum = Number(annualRevenue) || 0;
+    // 4. Save Turnover & Net Worth
+    const revNum = Math.max(0, Number(turnover) || 0);
+    const nwNum = Number(netWorth) || 0;
     const financialsPayload =
       dossier?.financials && dossier.financials.length > 0
         ? dossier.financials.map((f, idx) => ({
@@ -170,7 +302,7 @@ export default function SellerOnboardingPage() {
             revenue: idx === 0 ? revNum : Number(f.revenue) || 0,
             ebitda: Number(f.ebitda) || 0,
             pat: Number(f.pat) || 0,
-            netWorth: Number(f.netWorth) || 0,
+            netWorth: idx === 0 ? nwNum : Number(f.netWorth) || 0,
             debt: Number(f.debt) || 0,
             assets: Number(f.assets) || 0,
             liabilities: Number(f.liabilities) || 0,
@@ -182,7 +314,7 @@ export default function SellerOnboardingPage() {
               revenue: revNum,
               ebitda: 0,
               pat: 0,
-              netWorth: 0,
+              netWorth: nwNum,
               debt: 0,
               assets: 0,
               liabilities: 0,
@@ -197,10 +329,10 @@ export default function SellerOnboardingPage() {
     });
     const finJson = await finRes.json();
     if (!finJson.success) {
-      throw new Error(finJson.error?.message || "Unable to save revenue figure.");
+      throw new Error(finJson.error?.message || "Unable to save financial figures.");
     }
 
-    // 4. Ensure Ownership record exists (without overwriting if already populated)
+    // 5. Ensure Ownership record exists
     if (!dossier?.ownership || dossier.ownership.length === 0) {
       const ownerName =
         `${user?.firstName || ""} ${user?.lastName || ""}`.trim() || "Business Promoter";
@@ -220,23 +352,23 @@ export default function SellerOnboardingPage() {
       });
       const ownJson = await ownRes.json();
       if (!ownJson.success) {
-        throw new Error(ownJson.error?.message || "Unable to save promoter details.");
+        throw new Error(ownJson.error?.message || "Unable to save promoter ownership details.");
       }
     }
 
-    // 5. Save Transaction Intent & Expected Valuation
-    const valNum = Number(expectedValuation) || 0;
+    // 6. Save Transaction Intent & Expected Price
+    const priceNum = Math.max(0, Number(expectedPrice) || 0);
     const intentRes = await fetch("/api/v1/seller/transaction-preferences", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        intents: [selectedIntent],
+        intents: [intentToSave],
         stakeOfferedPercentage:
-          selectedIntent === "FULL_SALE"
+          intentToSave === "FULL_SALE"
             ? 100
             : dossier?.transactionPreferences?.stakeOfferedPercentage ?? 50,
-        expectedValuation: valNum,
-        expectedTransactionValue: valNum,
+        expectedValuation: priceNum,
+        expectedTransactionValue: priceNum,
         minAcceptableTerms: dossier?.transactionPreferences?.minAcceptableTerms || "",
         preferredTimeline: dossier?.transactionPreferences?.preferredTimeline || "3-6 Months",
         preferredBuyerType: dossier?.transactionPreferences?.preferredBuyerType || [],
@@ -246,27 +378,54 @@ export default function SellerOnboardingPage() {
     });
     const intentJson = await intentRes.json();
     if (!intentJson.success) {
-      throw new Error(intentJson.error?.message || "Unable to save transaction preference.");
+      throw new Error(intentJson.error?.message || "Unable to save transaction intent.");
     }
+
+    // 7. Save extra fields (Asset details, toggles, confirmation) to draftPayload
+    await fetch("/api/v1/seller/onboarding", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lastActiveSection: "intent",
+        draftPayload: {
+          regulatoryRegistration,
+          gstRegistered,
+          msmeRegistered,
+          epfRegistered,
+          esicRegistered,
+          assetType,
+          assetPurchaseYear,
+          assetExpectedPrice,
+          assetLocation,
+          assetState,
+          assetDistrict,
+          confirmedTrue,
+        },
+      }),
+    });
   };
 
-  const validateClientForm = (): string | null => {
-    if (legalName.trim().length < 2) return "Please enter your business / company name.";
-    if (industry.trim().length < 2) return "Please enter your industry or sector.";
-    if (registeredCity.trim().length < 2) return "Please enter your city.";
-    if (registeredState.trim().length < 2) return "Please enter your state.";
-    if (!mobile.trim()) return "Please enter your contact mobile number.";
-    if (!email.trim()) return "Please enter your email address.";
+  const validateClientForm = (requireConfirm: boolean): string | null => {
+    if (!selectedIntent) return "Please select an Intent.";
+    if (legalName.trim().length < 2) return "Please enter your Company / Business Name.";
+    if (industry.trim().length < 2) return "Please enter your Industry / Sector.";
+    if (registeredCity.trim().length < 2) return "Please enter your City.";
+    if (registeredState.trim().length < 2) return "Please enter your State.";
+    if (!mobile.trim()) return "Please enter your Contact Mobile.";
+    if (!email.trim()) return "Please enter your Contact Email.";
     if (businessDescription.trim().length < 20) {
-      return "Please write a brief description of your business (at least 20 characters).";
+      return "Please describe your Business Objective (at least 20 characters).";
+    }
+    if (requireConfirm && !confirmedTrue) {
+      return "Please confirm that the above details are true.";
     }
     return null;
   };
 
   const handleSaveDraft = async () => {
-    const validationError = validateClientForm();
-    if (validationError) {
-      setErrorMessage(validationError);
+    const err = validateClientForm(false);
+    if (err) {
+      setErrorMessage(err);
       return;
     }
 
@@ -275,10 +434,10 @@ export default function SellerOnboardingPage() {
     setSuccessMessage(null);
     try {
       await saveAllSections();
-      setSuccessMessage("Draft saved successfully.");
+      setSuccessMessage("Changes saved successfully.");
       await loadDossier();
-    } catch (err: any) {
-      setErrorMessage(err.message || "Failed to save draft.");
+    } catch (e: any) {
+      setErrorMessage(e.message || "Failed to save changes.");
     } finally {
       setSaving(false);
     }
@@ -286,9 +445,9 @@ export default function SellerOnboardingPage() {
 
   const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validationError = validateClientForm();
-    if (validationError) {
-      setErrorMessage(validationError);
+    const err = validateClientForm(true);
+    if (err) {
+      setErrorMessage(err);
       return;
     }
 
@@ -306,12 +465,10 @@ export default function SellerOnboardingPage() {
         throw new Error(submitJson.error?.message || "Submission failed.");
       }
 
-      setSuccessMessage(
-        "Thank you! Your business details have been submitted for review."
-      );
+      setSuccessMessage("Your Promoter Profile has been submitted for verification.");
       await loadDossier();
-    } catch (err: any) {
-      setErrorMessage(err.message || "Failed to submit details.");
+    } catch (e: any) {
+      setErrorMessage(e.message || "Failed to submit details.");
     } finally {
       setSaving(false);
     }
@@ -327,8 +484,8 @@ export default function SellerOnboardingPage() {
 
   return (
     <div className="flex-1 bg-[#F7F9FC] py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto space-y-5">
-        <div>
+      <div className="max-w-4xl mx-auto space-y-5">
+        <div className="flex items-center justify-between">
           <Link
             href="/dashboard"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#1557A6] transition-colors"
@@ -336,49 +493,29 @@ export default function SellerOnboardingPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Dashboard</span>
           </Link>
+
+          <span
+            className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${
+              status === "VERIFIED"
+                ? "bg-emerald-100 text-emerald-800"
+                : status === "SUBMITTED" || status === "UNDER_REVIEW"
+                ? "bg-blue-100 text-blue-800"
+                : status === "CHANGES_REQUESTED"
+                ? "bg-amber-100 text-amber-800"
+                : "bg-slate-200 text-slate-700"
+            }`}
+          >
+            {status.replace(/_/g, " ")}
+          </span>
         </div>
 
         <OnboardingTypeSwitcher activeMode="seller" />
 
-        {/* Header */}
-        <div className="bg-white rounded-xl shadow-xs border border-[#D9E2EC] p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-[#EEF5FB] text-[#1557A6] flex items-center justify-center shrink-0">
-                <Building2 className="w-5 h-5" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-[#0B1F3A]">
-                  Business Onboarding Form
-                </h1>
-                <p className="text-xs text-slate-600">
-                  Share basic details about your business in one quick step.
-                </p>
-              </div>
-            </div>
-
-            <span
-              className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${
-                status === "VERIFIED"
-                  ? "bg-emerald-100 text-emerald-800"
-                  : status === "SUBMITTED" || status === "UNDER_REVIEW"
-                  ? "bg-blue-100 text-blue-800"
-                  : status === "CHANGES_REQUESTED"
-                  ? "bg-amber-100 text-amber-800"
-                  : "bg-slate-100 text-slate-700"
-              }`}
-            >
-              {status.replace(/_/g, " ")}
-            </span>
-          </div>
-        </div>
-
-        {/* Status Banners */}
         {isLocked && (
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center gap-3 text-sm text-blue-900">
             <Lock className="w-4 h-4 text-blue-600 shrink-0" />
             <span>
-              Your business details are currently{" "}
+              Your promoter profile is currently{" "}
               <strong>{status.replace(/_/g, " ")}</strong> and locked for review.
             </span>
           </div>
@@ -405,15 +542,44 @@ export default function SellerOnboardingPage() {
           </div>
         )}
 
-        {/* Single-Step Form */}
+        {/* Promoter Profile Form */}
         <form
           onSubmit={handleSubmitForm}
-          className="bg-white rounded-xl shadow-xs border border-[#D9E2EC] p-6 space-y-5"
+          className="bg-white rounded-xl shadow-xs border border-[#D9E2EC] p-6 sm:p-8 space-y-6"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Centered Title with Horizontal Lines */}
+          <div className="flex items-center gap-4">
+            <div className="h-px flex-1 bg-slate-200" />
+            <h1 className="text-lg sm:text-xl font-extrabold tracking-wide text-[#0B1F3A] uppercase">
+              Promoter Profile
+            </h1>
+            <div className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Business / Company Name *
+                Intent <span className="text-red-500">*</span>
+              </label>
+              <select
+                required
+                disabled={isLocked}
+                value={selectedIntent}
+                onChange={(e) => setSelectedIntent(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+              >
+                <option value="">-Select-</option>
+                {INTENT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Company Name <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -421,14 +587,14 @@ export default function SellerOnboardingPage() {
                 disabled={isLocked}
                 value={legalName}
                 onChange={(e) => setLegalName(e.target.value)}
-                placeholder="e.g. Sharma Foods Pvt Ltd"
+                placeholder="Enter company name"
                 className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Business Type *
+                Business Type <span className="text-red-500">*</span>
               </label>
               <select
                 disabled={isLocked}
@@ -446,7 +612,7 @@ export default function SellerOnboardingPage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Industry / Sector *
+                Industry / Sector <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -454,32 +620,44 @@ export default function SellerOnboardingPage() {
                 disabled={isLocked}
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
-                placeholder="e.g. Manufacturing, Retail, IT"
+                placeholder="e.g. Manufacturing, IT, Retail"
                 className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                What are you looking for? *
+                CIN Number
               </label>
-              <select
+              <input
+                type="text"
                 disabled={isLocked}
-                value={selectedIntent}
-                onChange={(e) => setSelectedIntent(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
-              >
-                {INTENT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                value={cin}
+                onChange={(e) => setCin(e.target.value)}
+                placeholder="Enter CIN number (optional)"
+                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50 uppercase"
+              />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                City *
+                Year of Incorporation
+              </label>
+              <input
+                type="number"
+                min={1800}
+                max={new Date().getFullYear()}
+                disabled={isLocked}
+                value={yearEstablished}
+                onChange={(e) => setYearEstablished(e.target.value)}
+                placeholder="0"
+                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                City <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -487,14 +665,14 @@ export default function SellerOnboardingPage() {
                 disabled={isLocked}
                 value={registeredCity}
                 onChange={(e) => setRegisteredCity(e.target.value)}
-                placeholder="e.g. Patna"
+                placeholder="Enter city"
                 className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                State *
+                State <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -502,14 +680,108 @@ export default function SellerOnboardingPage() {
                 disabled={isLocked}
                 value={registeredState}
                 onChange={(e) => setRegisteredState(e.target.value)}
-                placeholder="e.g. Bihar"
+                placeholder="Enter state"
                 className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
               />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Contact Mobile *
+                Regulatory Registration
+              </label>
+              <select
+                disabled={isLocked}
+                value={regulatoryRegistration}
+                onChange={(e) => setRegulatoryRegistration(e.target.value)}
+                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+              >
+                <option value="">-Select-</option>
+                {REGULATORY_OPTIONS.map((reg) => (
+                  <option key={reg} value={reg}>
+                    {reg}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Business Objective <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                minLength={20}
+                disabled={isLocked}
+                value={businessDescription}
+                onChange={(e) => setBusinessDescription(e.target.value)}
+                placeholder="Describe business objective (min 20 chars)"
+                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Net Worth (₹)
+              </label>
+              <input
+                type="number"
+                disabled={isLocked}
+                value={netWorth}
+                onChange={(e) => setNetWorth(e.target.value)}
+                placeholder="0"
+                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Turnover (₹)
+              </label>
+              <input
+                type="number"
+                min={0}
+                disabled={isLocked}
+                value={turnover}
+                onChange={(e) => setTurnover(e.target.value)}
+                placeholder="0"
+                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Employee Count
+              </label>
+              <input
+                type="number"
+                min={0}
+                disabled={isLocked}
+                value={employeeCount}
+                onChange={(e) => setEmployeeCount(e.target.value)}
+                placeholder="0"
+                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Expected Price (₹)
+              </label>
+              <input
+                type="number"
+                min={0}
+                disabled={isLocked}
+                value={expectedPrice}
+                onChange={(e) => setExpectedPrice(e.target.value)}
+                placeholder="0"
+                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Contact Mobile <span className="text-red-500">*</span>
               </label>
               <input
                 type="tel"
@@ -524,7 +796,7 @@ export default function SellerOnboardingPage() {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Contact Email *
+                Contact Email <span className="text-red-500">*</span>
               </label>
               <input
                 type="email"
@@ -536,70 +808,153 @@ export default function SellerOnboardingPage() {
                 className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
               />
             </div>
+          </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Approx. Annual Revenue (₹)
-              </label>
-              <input
-                type="number"
-                min={0}
-                disabled={isLocked}
-                value={annualRevenue}
-                onChange={(e) => setAnnualRevenue(e.target.value)}
-                placeholder="e.g. 5000000"
-                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
-              />
-            </div>
+          {/* Registration Toggles */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
+            <ToggleSwitch
+              label="GST Registered"
+              checked={gstRegistered}
+              onChange={setGstRegistered}
+              disabled={isLocked}
+            />
+            <ToggleSwitch
+              label="MSME Registered"
+              checked={msmeRegistered}
+              onChange={setMsmeRegistered}
+              disabled={isLocked}
+            />
+            <ToggleSwitch
+              label="EPF Registered"
+              checked={epfRegistered}
+              onChange={setEpfRegistered}
+              disabled={isLocked}
+            />
+            <ToggleSwitch
+              label="ESIC Registered"
+              checked={esicRegistered}
+              onChange={setEsicRegistered}
+              disabled={isLocked}
+            />
+          </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Expected Price / Valuation (₹)
-              </label>
-              <input
-                type="number"
-                min={0}
-                disabled={isLocked}
-                value={expectedValuation}
-                onChange={(e) => setExpectedValuation(e.target.value)}
-                placeholder="e.g. 10000000"
-                className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
-              />
+          {/* Asset Details (Optional / For Asset Sale) */}
+          <div className="pt-4 border-t border-slate-100 space-y-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Asset Details (If Applicable)
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Asset Type
+                </label>
+                <select
+                  disabled={isLocked}
+                  value={assetType}
+                  onChange={(e) => setAssetType(e.target.value)}
+                  className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+                >
+                  <option value="">-Select-</option>
+                  {ASSET_TYPE_OPTIONS.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Asset Purchase Year
+                </label>
+                <input
+                  type="number"
+                  min={1900}
+                  max={new Date().getFullYear()}
+                  disabled={isLocked}
+                  value={assetPurchaseYear}
+                  onChange={(e) => setAssetPurchaseYear(e.target.value)}
+                  placeholder="0"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Asset Expected Price (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  disabled={isLocked}
+                  value={assetExpectedPrice}
+                  onChange={(e) => setAssetExpectedPrice(e.target.value)}
+                  placeholder="0"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Asset Location
+                </label>
+                <input
+                  type="text"
+                  disabled={isLocked}
+                  value={assetLocation}
+                  onChange={(e) => setAssetLocation(e.target.value)}
+                  placeholder="Location"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Asset State
+                </label>
+                <input
+                  type="text"
+                  disabled={isLocked}
+                  value={assetState}
+                  onChange={(e) => setAssetState(e.target.value)}
+                  placeholder="State"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Asset District
+                </label>
+                <input
+                  type="text"
+                  disabled={isLocked}
+                  value={assetDistrict}
+                  onChange={(e) => setAssetDistrict(e.target.value)}
+                  placeholder="District"
+                  className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
+                />
+              </div>
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Brief About Your Business *
-            </label>
-            <textarea
-              rows={3}
+          {/* Declaration Toggle */}
+          <div className="pt-3 border-t border-slate-100">
+            <ToggleSwitch
+              label="I confirm that the above details are true"
               required
-              minLength={20}
+              checked={confirmedTrue}
+              onChange={setConfirmedTrue}
               disabled={isLocked}
-              value={businessDescription}
-              onChange={(e) => setBusinessDescription(e.target.value)}
-              placeholder="Briefly describe what your business does, products/services, and key highlights (min 20 characters)."
-              className="w-full px-3.5 py-2 text-sm border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1557A6]/20 focus:border-[#1557A6] disabled:bg-slate-50"
             />
           </div>
 
           {!isLocked && (
-            <div className="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={handleSaveDraft}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>Save Draft</span>
-              </button>
-
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1557A6] hover:bg-[#104789] rounded-lg shadow-xs transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#1557A6] hover:bg-[#104789] rounded-full shadow-xs transition-colors disabled:opacity-50"
               >
                 {saving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -607,6 +962,26 @@ export default function SellerOnboardingPage() {
                   <CheckCircle2 className="w-4 h-4" />
                 )}
                 <span>Submit for Verification</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleSaveDraft}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#1557A6] bg-[#EEF5FB] hover:bg-[#DCEBF8] rounded-full transition-colors disabled:opacity-50"
+              >
+                <Save className="w-4 h-4" />
+                <span>Save Changes</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleClear}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors disabled:opacity-50"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Clear</span>
               </button>
             </div>
           )}

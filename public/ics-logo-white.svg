@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 100" fill="none">
+  <!-- Crescent Swoosh Logo Mark (Left) - White / Dark Background Variant -->
+  <g transform="translate(10, 10)">
+    <!-- Crisp White Upper-Left Swoop Arc -->
+    <path d="M40 8 C22 14, 10 32, 10 52 C10 66, 16 76, 26 82 C22 74, 18 64, 18 52 C18 36, 26 22, 40 16 Z" fill="#FFFFFF"/>
+
+    <!-- Soft Ice-Blue Inner Arc Sweep -->
+    <path d="M48 10 C32 18, 22 34, 22 52 C22 68, 30 80, 42 86 C32 80, 26 70, 26 54 C26 40, 34 26, 48 18 Z" fill="#E2E8F0" opacity="0.9"/>
+
+    <!-- Bright Sky Blue Lower-Right Swoop -->
+    <path d="M14 70 C24 84, 42 90, 58 86 C74 80, 84 66, 84 50 C84 42, 80 34, 74 26 C82 34, 88 44, 88 54 C88 72, 74 88, 54 92 C36 94, 20 86, 14 70 Z" fill="#38BDF8"/>
+
+    <!-- Inner Accent Swoosh -->
+    <path d="M22 74 C32 84, 46 88, 60 84 C72 78, 80 66, 80 52 C78 62, 70 72, 58 78 C46 82, 32 80, 22 74 Z" fill="#60A5FA"/>
+  </g>
+
+  <!-- Typography: Ideal Corporate Synergy LLP (ics) -->
+  <text x="108" y="58" font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif" font-size="26" font-weight="800" fill="#FFFFFF" letter-spacing="-0.3">Ideal Corporate Synergy LLP <tspan font-style="italic" fill="#38BDF8">(ics)</tspan></text>
+</svg>
