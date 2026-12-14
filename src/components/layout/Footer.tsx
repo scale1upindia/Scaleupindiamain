@@ -129,7 +129,7 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#F59E0B] shrink-0" />
-                <span className="text-[#D9E2EC]">+91 99955 004</span>
+                <span className="text-[#D9E2EC]">+91 91999 55004</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#F59E0B] shrink-0" />

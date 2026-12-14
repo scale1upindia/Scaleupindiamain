@@ -39,7 +39,7 @@ export default function ContactPage() {
             <div className="p-5 rounded-lg bg-slate-50 border border-[#D9E2EC] space-y-2 text-center sm:text-left">
               <Phone className="w-5 h-5 text-[#12B76A] mx-auto sm:mx-0" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">Direct Telephone</h3>
-              <p className="text-xs text-slate-600 font-medium">+91 99955 004</p>
+              <p className="text-xs text-slate-600 font-medium">+91 91999 55004</p>
               <p className="text-[11px] text-slate-500">Mon – Fri, 9:30 AM – 6:30 PM IST</p>
             </div>
 

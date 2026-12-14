@@ -71,12 +71,6 @@ export function Navbar() {
               Opportunities
             </Link>
             <Link
-              href="/services"
-              className="hover:text-[#1557A6] transition-colors relative py-1 hover:after:w-full after:transition-all after:duration-200 after:h-0.5 after:bg-[#1557A6] after:absolute after:bottom-0 after:left-0 after:w-0"
-            >
-              Advisory & DD
-            </Link>
-            <Link
               href="/about"
               className="hover:text-[#1557A6] transition-colors relative py-1 hover:after:w-full after:transition-all after:duration-200 after:h-0.5 after:bg-[#1557A6] after:absolute after:bottom-0 after:left-0 after:w-0"
             >
@@ -186,13 +180,6 @@ export function Navbar() {
                 className="px-3 py-2 rounded-lg hover:bg-[#EEF5FB] hover:text-[#1557A6]"
               >
                 Opportunities
-              </Link>
-              <Link
-                href="/services"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2 rounded-lg hover:bg-[#EEF5FB] hover:text-[#1557A6]"
-              >
-                Advisory & DD
               </Link>
               <Link
                 href="/about"
