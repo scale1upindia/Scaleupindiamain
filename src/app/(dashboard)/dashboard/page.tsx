@@ -8,10 +8,10 @@ import {
   LogOut,
   ArrowRight,
   ClipboardList,
-  FileText,
-  Target,
-  Bell,
   Briefcase,
+  TrendingUp,
+  Handshake,
+  Bell,
   Search,
 } from "lucide-react";
 
@@ -27,41 +27,27 @@ export default function DashboardPage() {
         user.roles.some((r) => ["SUPER_ADMIN", "ADMIN", "VERIFICATION_MANAGER"].includes(r)))
   );
 
-  const isPromoter = Boolean(
-    user &&
-      (user.roles.includes("PROMOTER") ||
-        (!user.roles.some((r) => ["BUYER", "INVESTOR", "PARTNER"].includes(r)) && !isStaff))
-  );
-
-  const isBuyer = Boolean(
-    user && user.roles.some((r) => ["BUYER", "INVESTOR", "PARTNER"].includes(r))
-  );
-
   useEffect(() => {
     if (!user) return;
 
-    if (isPromoter) {
-      fetch("/api/v1/seller/onboarding")
-        .then((r) => r.json())
-        .then((json) => {
-          if (json.success && json.data?.dossier?.profile?.onboardingStatus) {
-            setSellerStatus(json.data.dossier.profile.onboardingStatus);
-          }
-        })
-        .catch(() => {});
-    }
+    fetch("/api/v1/seller/onboarding")
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success && json.data?.dossier?.profile?.onboardingStatus) {
+          setSellerStatus(json.data.dossier.profile.onboardingStatus);
+        }
+      })
+      .catch(() => {});
 
-    if (isBuyer) {
-      fetch("/api/v1/buyer/profile")
-        .then((r) => r.json())
-        .then((json) => {
-          if (json.success && json.data?.dossier?.profile?.onboardingStatus) {
-            setBuyerStatus(json.data.dossier.profile.onboardingStatus);
-          }
-        })
-        .catch(() => {});
-    }
-  }, [user, isPromoter, isBuyer]);
+    fetch("/api/v1/buyer/profile")
+      .then((r) => r.json())
+      .then((json) => {
+        if (json.success && json.data?.dossier?.profile?.onboardingStatus) {
+          setBuyerStatus(json.data.dossier.profile.onboardingStatus);
+        }
+      })
+      .catch(() => {});
+  }, [user]);
 
   if (!user) {
     return (
@@ -82,14 +68,16 @@ export default function DashboardPage() {
         ? "bg-amber-50 text-amber-700 border-amber-200"
         : "bg-slate-100 text-slate-700 border-slate-200";
     return (
-      <span className={`text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full border ${color}`}>
+      <span
+        className={`text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full border ${color}`}
+      >
         {label}
       </span>
     );
   };
 
   return (
-    <div className="flex-1 py-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full space-y-6">
+    <div className="flex-1 py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full space-y-6">
       {/* Welcome Header */}
       <div className="bg-white rounded-xl shadow-xs border border-[#D9E2EC] p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -135,102 +123,113 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Primary Role Workspace */}
-      {isPromoter && (
-        <div className="bg-white rounded-xl shadow-xs border border-[#D9E2EC] p-6 space-y-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#1557A6] uppercase tracking-wider">
-                <FileText className="w-4 h-4" />
-                <span>Business Onboarding</span>
+      {/* Unified Intent Selection — One Account for All Actions */}
+      <div className="bg-white rounded-xl shadow-xs border border-[#D9E2EC] p-6 space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-lg font-bold text-[#0B1F3A]">
+            What would you like to do?
+          </h2>
+          <p className="text-xs text-slate-600">
+            Use this single account to sell a business, buy or invest, or explore a partnership — fill any form below.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Option 1: Promoter / Seller */}
+          <div className="p-5 rounded-xl border border-[#D9E2EC] bg-[#F7F9FC] flex flex-col justify-between gap-4 hover:border-[#1557A6] transition-colors">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-lg bg-[#EEF5FB] text-[#1557A6] flex items-center justify-center">
+                  <Briefcase className="w-4 h-4" />
+                </div>
+                {formatStatusBadge(sellerStatus)}
               </div>
-              <h2 className="text-lg font-bold text-slate-900">
-                Share Your Business Details
-              </h2>
-              <p className="text-sm text-slate-600">
-                Fill out a quick single-step form with your basic business info so our team can review and assist you.
+              <h3 className="text-sm font-bold text-[#0B1F3A]">Promoter / Seller</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                100% buyout, equity dilution, or asset sale.
               </p>
             </div>
-            {formatStatusBadge(sellerStatus)}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href="/onboarding/seller"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1557A6] hover:bg-[#104789] text-white text-sm font-semibold rounded-lg shadow-xs transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1557A6] hover:bg-[#104789] text-white text-xs font-semibold rounded-lg transition-colors"
             >
-              <span>
-                {sellerStatus === "SUBMITTED" || sellerStatus === "UNDER_REVIEW" || sellerStatus === "VERIFIED"
-                  ? "View Submitted Form"
-                  : "Open Business Form"}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/seller/opportunities"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
-            >
-              <Briefcase className="w-4 h-4 text-slate-500" />
-              <span>My Listings</span>
-            </Link>
-            <Link
-              href="/notifications"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
-            >
-              <Bell className="w-4 h-4 text-slate-500" />
-              <span>Notifications</span>
+              <span>Open Seller Form</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-        </div>
-      )}
 
-      {isBuyer && (
-        <div className="bg-white rounded-xl shadow-xs border border-[#D9E2EC] p-6 space-y-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#1557A6] uppercase tracking-wider">
-                <Target className="w-4 h-4" />
-                <span>Buyer / Investor Profile</span>
+          {/* Option 2: Buyer / Investor */}
+          <div className="p-5 rounded-xl border border-[#D9E2EC] bg-[#F7F9FC] flex flex-col justify-between gap-4 hover:border-[#1557A6] transition-colors">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-lg bg-[#EEF5FB] text-[#1557A6] flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4" />
+                </div>
+                {formatStatusBadge(buyerStatus)}
               </div>
-              <h2 className="text-lg font-bold text-slate-900">
-                Share Your Investment Requirement
-              </h2>
-              <p className="text-sm text-slate-600">
-                Complete a quick single-step form with your basic requirements to connect with verified businesses.
+              <h3 className="text-sm font-bold text-[#0B1F3A]">Buyer / Investor</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Targeted acquisitions and strategic investments.
               </p>
             </div>
-            {formatStatusBadge(buyerStatus)}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href="/onboarding/buyer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1557A6] hover:bg-[#104789] text-white text-sm font-semibold rounded-lg shadow-xs transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1557A6] hover:bg-[#104789] text-white text-xs font-semibold rounded-lg transition-colors"
             >
-              <span>
-                {buyerStatus === "SUBMITTED" || buyerStatus === "UNDER_REVIEW" || buyerStatus === "VERIFIED"
-                  ? "View Submitted Form"
-                  : "Open Requirement Form"}
-              </span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Open Buyer Form</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
+          </div>
+
+          {/* Option 3: Partnership / JV */}
+          <div className="p-5 rounded-xl border border-[#D9E2EC] bg-[#F7F9FC] flex flex-col justify-between gap-4 hover:border-[#1557A6] transition-colors">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-lg bg-[#EEF5FB] text-[#1557A6] flex items-center justify-center">
+                  <Handshake className="w-4 h-4" />
+                </div>
+                {formatStatusBadge(buyerStatus)}
+              </div>
+              <h3 className="text-sm font-bold text-[#0B1F3A]">Partnership / JV</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Synergy alliances and market expansion.
+              </p>
+            </div>
             <Link
-              href="/opportunities"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
+              href="/onboarding/buyer?mode=partnership"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1557A6] hover:bg-[#104789] text-white text-xs font-semibold rounded-lg transition-colors"
             >
-              <Search className="w-4 h-4 text-slate-500" />
-              <span>Browse Opportunities</span>
-            </Link>
-            <Link
-              href="/notifications"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
-            >
-              <Bell className="w-4 h-4 text-slate-500" />
-              <span>Notifications</span>
+              <span>Open Partnership Form</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
-      )}
+
+        {/* Simple Quick Links */}
+        <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3">
+          <Link
+            href="/opportunities"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
+          >
+            <Search className="w-3.5 h-3.5 text-slate-500" />
+            <span>Browse Opportunities</span>
+          </Link>
+          <Link
+            href="/seller/opportunities"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
+          >
+            <Briefcase className="w-3.5 h-3.5 text-slate-500" />
+            <span>My Listings</span>
+          </Link>
+          <Link
+            href="/notifications"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
+          >
+            <Bell className="w-3.5 h-3.5 text-slate-500" />
+            <span>Notifications</span>
+          </Link>
+        </div>
+      </div>
 
       {/* Staff Console (Admins & Reviewers only) */}
       {isStaff && (

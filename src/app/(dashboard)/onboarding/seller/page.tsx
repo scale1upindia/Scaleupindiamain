@@ -13,6 +13,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { OnboardingDossier, BusinessType } from "@/types/seller";
+import { OnboardingTypeSwitcher } from "@/components/onboarding/OnboardingTypeSwitcher";
 
 const BUSINESS_TYPES: { value: BusinessType; label: string }[] = [
   { value: "PRIVATE_LIMITED", label: "Private Limited" },
@@ -336,6 +337,8 @@ export default function SellerOnboardingPage() {
             <span>Back to Dashboard</span>
           </Link>
         </div>
+
+        <OnboardingTypeSwitcher activeMode="seller" />
 
         {/* Header */}
         <div className="bg-white rounded-xl shadow-xs border border-[#D9E2EC] p-6">

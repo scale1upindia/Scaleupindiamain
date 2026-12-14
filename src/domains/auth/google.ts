@@ -380,12 +380,13 @@ export async function processGoogleIdentity(
           [user.id, googleId, email]
         );
 
-        // Assign external commercial roles (Default: PROMOTER, or user-selected from registration)
+        // Assign external commercial roles (Default: all client roles so one account can buy, sell, invest, or partner)
         const allowedExternalRoles = ["PROMOTER", "BUYER", "INVESTOR", "PARTNER"];
         const candidateRoles = (options?.storedRoles || []).filter((r) =>
           allowedExternalRoles.includes(r)
         );
-        const rolesToAssign = candidateRoles.length > 0 ? candidateRoles : ["PROMOTER"];
+        const rolesToAssign =
+          candidateRoles.length > 0 ? candidateRoles : allowedExternalRoles;
 
         const rolesRes = await tx.query<{ id: string; code: string }>(
           `SELECT id, code FROM roles WHERE code = ANY($1::varchar[])`,

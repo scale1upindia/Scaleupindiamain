@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { OnboardingTypeSwitcher } from "@/components/onboarding/OnboardingTypeSwitcher";
 import {
   Target,
   CheckCircle2,
@@ -53,8 +55,10 @@ function inferEntityType(buyerType: BuyerType): EntityType {
   }
 }
 
-export default function BuyerOnboardingPage() {
+function BuyerOnboardingForm() {
   const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const isPartnershipMode = searchParams.get("mode") === "partnership";
 
   const [loading, setLoading] = useState(true);
   const [dossier, setDossier] = useState<BuyerDossier | null>(null);
@@ -93,7 +97,11 @@ export default function BuyerOnboardingPage() {
             ? d.profile.legalName
             : ""
         );
-        setBuyerType(d.profile.buyerType || "CORPORATE_BUYER");
+        setBuyerType(
+          isPartnershipMode && d.profile.onboardingStatus === "DRAFT" && !d.mandates?.length
+            ? "STRATEGIC_PARTNER"
+            : d.profile.buyerType || (isPartnershipMode ? "STRATEGIC_PARTNER" : "CORPORATE_BUYER")
+        );
         setCity(d.profile.city && d.profile.city !== "Not Specified" ? d.profile.city : "");
         setState(d.profile.state && d.profile.state !== "Not Specified" ? d.profile.state : "");
         const defaultPhone =
@@ -125,13 +133,15 @@ export default function BuyerOnboardingPage() {
         if (!d.profile?.description && primary.description) {
           setDescription(primary.description);
         }
+      } else if (isPartnershipMode) {
+        setTransactionType("JOINT_VENTURE");
       }
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to load requirement profile");
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, isPartnershipMode]);
 
   useEffect(() => {
     loadDossier();
@@ -327,6 +337,8 @@ export default function BuyerOnboardingPage() {
           </Link>
         </div>
 
+        <OnboardingTypeSwitcher activeMode={isPartnershipMode ? "partnership" : "buyer"} />
+
         {/* Header */}
         <div className="bg-white rounded-xl shadow-xs border border-[#D9E2EC] p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -336,10 +348,14 @@ export default function BuyerOnboardingPage() {
               </div>
               <div>
                 <h1 className="text-lg font-bold text-[#0B1F3A]">
-                  Buyer / Investor Requirement Form
+                  {isPartnershipMode
+                    ? "Partnership / JV Form"
+                    : "Buyer / Investor Requirement Form"}
                 </h1>
                 <p className="text-xs text-slate-600">
-                  Share basic details about what kind of business you are looking for.
+                  {isPartnershipMode
+                    ? "Share basic details about the partnership or joint venture you are looking for."
+                    : "Share basic details about what kind of business you are looking for."}
                 </p>
               </div>
             </div>
@@ -597,5 +613,19 @@ export default function BuyerOnboardingPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+export default function BuyerOnboardingPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 flex items-center justify-center p-12">
+          <Loader2 className="w-8 h-8 text-[#1557A6] animate-spin" />
+        </div>
+      }
+    >
+      <BuyerOnboardingForm />
+    </Suspense>
   );
 }

@@ -4,17 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import {
-  Briefcase,
-  TrendingUp,
-  Handshake,
-  Check,
-  ArrowRight,
-  AlertCircle,
-  Building,
-} from "lucide-react";
+import { ArrowRight, AlertCircle, Building } from "lucide-react";
 
-type RoleOption = "PROMOTER" | "BUYER" | "INVESTOR" | "PARTNER";
+const ALL_CLIENT_ROLES = ["PROMOTER", "BUYER", "INVESTOR", "PARTNER"] as const;
 
 function GoogleIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -43,8 +35,6 @@ export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuth();
 
-  // Single-role selection state (Option A)
-  const [selectedRoles, setSelectedRoles] = useState<RoleOption[]>(["PROMOTER"]);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -53,20 +43,11 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const selectRole = (role: RoleOption) => {
-    setSelectedRoles([role]);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-
-    if (selectedRoles.length === 0) {
-      setError("Please select at least one role to proceed.");
-      return;
-    }
-
     setIsSubmitting(true);
+
     try {
       await register({
         firstName,
@@ -74,7 +55,7 @@ export default function RegisterPage() {
         email,
         phone,
         password,
-        roles: selectedRoles,
+        roles: [...ALL_CLIENT_ROLES],
       });
       router.push("/dashboard");
     } catch (err: any) {
@@ -96,7 +77,7 @@ export default function RegisterPage() {
             Let&apos;s Get Started
           </h2>
           <p className="mt-1 text-xs text-[#667085]">
-            A trusted ecosystem connecting Indian businesses, capital, and strategic partners.
+            Create one account to buy, sell, invest, or partner on Scale-up India.
           </p>
         </div>
 
@@ -110,97 +91,10 @@ export default function RegisterPage() {
           </div>
         )}
 
-        {/* Step 1: Role Selection */}
-        <div className="mt-8">
-          <label className="block text-xs font-bold text-[#0B1F3A] uppercase tracking-wider mb-1.5">
-            Step 1: What brings you to Scale-up India? (Select Your Role)
-          </label>
-          <p className="text-[11px] text-[#667085] mb-3">
-            Choose your primary account type. You can manage mandates and listings from your workspace.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Option 1: Promoter / Seller */}
-            <div
-              onClick={() => selectRole("PROMOTER")}
-              className={`cursor-pointer p-4 rounded-xl border-2 transition-all text-left flex flex-col justify-between ${
-                selectedRoles.includes("PROMOTER")
-                  ? "border-[#1557A6] bg-[#EEF5FB] shadow-sm"
-                  : "border-[#D9E2EC] hover:border-[#2878C8]/60 bg-white"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <Briefcase className="w-5 h-5 text-[#1557A6]" />
-                  {selectedRoles.includes("PROMOTER") && (
-                    <div className="w-4 h-4 rounded-full bg-[#1557A6] text-white flex items-center justify-center">
-                      <Check className="w-3 h-3" />
-                    </div>
-                  )}
-                </div>
-                <h4 className="text-xs font-bold text-[#0B1F3A]">Promoter / Seller</h4>
-                <p className="text-[10px] text-[#344054] mt-1 leading-relaxed">
-                  100% buyout, equity dilution, or asset sale.
-                </p>
-              </div>
-            </div>
-
-            {/* Option 2: Buyer / Investor */}
-            <div
-              onClick={() => selectRole("BUYER")}
-              className={`cursor-pointer p-4 rounded-xl border-2 transition-all text-left flex flex-col justify-between ${
-                selectedRoles.includes("BUYER")
-                  ? "border-[#1557A6] bg-[#EEF5FB] shadow-sm"
-                  : "border-[#D9E2EC] hover:border-[#2878C8]/60 bg-white"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <TrendingUp className="w-5 h-5 text-[#1557A6]" />
-                  {selectedRoles.includes("BUYER") && (
-                    <div className="w-4 h-4 rounded-full bg-[#1557A6] text-white flex items-center justify-center">
-                      <Check className="w-3 h-3" />
-                    </div>
-                  )}
-                </div>
-                <h4 className="text-xs font-bold text-[#0B1F3A]">Buyer / Investor</h4>
-                <p className="text-[10px] text-[#344054] mt-1 leading-relaxed">
-                  Targeted acquisitions and strategic investments.
-                </p>
-              </div>
-            </div>
-
-            {/* Option 3: Strategic Partner / JV */}
-            <div
-              onClick={() => selectRole("PARTNER")}
-              className={`cursor-pointer p-4 rounded-xl border-2 transition-all text-left flex flex-col justify-between ${
-                selectedRoles.includes("PARTNER")
-                  ? "border-[#1557A6] bg-[#EEF5FB] shadow-sm"
-                  : "border-[#D9E2EC] hover:border-[#2878C8]/60 bg-white"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <Handshake className="w-5 h-5 text-[#1557A6]" />
-                  {selectedRoles.includes("PARTNER") && (
-                    <div className="w-4 h-4 rounded-full bg-[#1557A6] text-white flex items-center justify-center">
-                      <Check className="w-3 h-3" />
-                    </div>
-                  )}
-                </div>
-                <h4 className="text-xs font-bold text-[#0B1F3A]">Partnership / JV</h4>
-                <p className="text-[10px] text-[#344054] mt-1 leading-relaxed">
-                  Synergy alliances and market expansion.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Google Quick Sign-Up */}
-        <div className="mt-6 pt-6 border-t border-[#D9E2EC]">
+        <div className="mt-6">
           <a
-            href={`/api/v1/auth/google?roles=${selectedRoles.join(",")}`}
+            href={`/api/v1/auth/google?roles=${ALL_CLIENT_ROLES.join(",")}`}
             className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-lg border border-[#D9E2EC] bg-white hover:bg-[#F7F9FC] text-[#344054] text-sm font-semibold transition-all duration-150 shadow-sm hover:shadow active:bg-[#EDF2F7]"
           >
             <GoogleIcon />
@@ -218,14 +112,9 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        {/* Step 2: Email & Password Registration */}
+        {/* Email & Password Registration */}
         <form className="space-y-6" onSubmit={handleSubmit}>
-          {/* Personal Information */}
           <div className="space-y-4">
-            <label className="block text-xs font-bold text-[#0B1F3A] uppercase tracking-wider">
-              Step 2: Profile &amp; Credentials
-            </label>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-[#344054] mb-1.5">First Name *</label>
@@ -300,10 +189,10 @@ export default function RegisterPage() {
             className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg shadow-sm bg-[#1557A6] hover:bg-[#2878C8] text-white text-sm font-bold transition-all duration-200 disabled:opacity-60"
           >
             {isSubmitting ? (
-              <span>Creating your secure workspace...</span>
+              <span>Creating your account...</span>
             ) : (
               <>
-                <span>Complete Registration</span>
+                <span>Continue</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
