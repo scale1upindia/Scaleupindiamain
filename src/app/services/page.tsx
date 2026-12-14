@@ -1,23 +1,13 @@
 import Link from "next/link";
-import { ShieldCheck, FileSpreadsheet, Calculator, FileCheck2, Scale, ArrowRight } from "lucide-react";
+import { ShieldCheck, FileCheck2, Scale } from "lucide-react";
 
 export const metadata = {
-  title: "Professional Services & Deal Room — Scale-up India",
-  description: "End-to-end deal structuring, 12-category due diligence room, and IBBI valuation advisory.",
+  title: "Services & Deal Support — Scale-up India",
+  description: "End-to-end deal structuring and transaction facilitation.",
 };
 
 export default function ServicesPage() {
   const services = [
-    {
-      icon: FileSpreadsheet,
-      title: "12-Category Due Diligence Room",
-      desc: "Structured virtual deal rooms covering corporate legal records, statutory compliance, tax audits, banking relationships, litigation history, and intellectual property.",
-    },
-    {
-      icon: Calculator,
-      title: "Valuation Advisory (IBBI / DCF)",
-      desc: "Objective valuation frameworks utilizing Discounted Cash Flow (DCF), Comparable Company Analysis (CCA), and Net Asset Value (NAV) methods prepared by registered valuers.",
-    },
     {
       icon: FileCheck2,
       title: "Tripartite MOU & Token Architecture",

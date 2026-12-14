@@ -79,35 +79,35 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Professional Services */}
+          {/* Column 3: Services & Support */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#EEF5FB] mb-4">
-              Deal Room & Services
+              Services &amp; Support
             </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
-                <Link href="/services" className="text-[#D9E2EC] hover:text-[#F59E0B] transition-colors">
-                  12-Category Due Diligence Room
-                </Link>
-              </li>
-              <li>
-                <Link href="/services" className="text-[#D9E2EC] hover:text-[#F59E0B] transition-colors">
-                  Valuation Support (IBBI / DCF)
-                </Link>
-              </li>
-              <li>
                 <Link href="/how-it-works" className="text-[#D9E2EC] hover:text-[#F59E0B] transition-colors">
-                  Tripartite MOU & Token Architecture
+                  How Scale-up India Works
+                </Link>
+              </li>
+              <li>
+                <Link href="/opportunities" className="text-[#D9E2EC] hover:text-[#F59E0B] transition-colors">
+                  Explore Business Opportunities
                 </Link>
               </li>
               <li>
                 <Link href="/services" className="text-[#D9E2EC] hover:text-[#F59E0B] transition-colors">
-                  Share Transfer Agreement (STA) Execution
+                  Transaction &amp; Deal Support
                 </Link>
               </li>
               <li>
                 <Link href="/confidentiality" className="text-[#D9E2EC] hover:text-[#F59E0B] transition-colors">
-                  Confidentiality Charter & NDA
+                  Confidentiality &amp; NDA Protection
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="text-[#D9E2EC] hover:text-[#F59E0B] transition-colors">
+                  Contact Support Desk
                 </Link>
               </li>
             </ul>

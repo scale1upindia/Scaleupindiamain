@@ -37,7 +37,7 @@ export default function ConfidentialityPage() {
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Tier 0 (Pre-NDA Teaser):</strong> High-level sector, revenue band, and strategic intent. All company identifiers, promoter names, exact addresses, and cap tables are masked.</li>
             <li><strong>Tier 1 (Post-Expression of Interest):</strong> Shared only after the promoter explicitly consents to the acquirer&apos;s verified credentials.</li>
-            <li><strong>Tier 2 (Post-Executed NDA):</strong> Full statutory audit reports, valuation models, customer concentration metrics, and virtual due diligence rooms.</li>
+            <li><strong>Tier 2 (Post-Executed NDA):</strong> Verified business profiles, direct promoter contact details, and shared financial summaries.</li>
           </ul>
 
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">3. Document Vault & Cryptographic Integrity</h2>

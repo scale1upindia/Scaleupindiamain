@@ -93,7 +93,7 @@ export default function RegisterPage() {
             <Building className="w-6 h-6 text-[#1557A6]" />
           </div>
           <h2 className="text-2xl font-extrabold text-[#0B1F3A] tracking-tight">
-            Join Scale-up India
+            Let&apos;s Get Started
           </h2>
           <p className="mt-1 text-xs text-[#667085]">
             A trusted ecosystem connecting Indian businesses, capital, and strategic partners.

@@ -85,7 +85,7 @@ function LoginForm() {
           <Shield className="w-6 h-6 text-[#1557A6]" />
         </div>
         <h2 className="text-2xl font-extrabold text-[#0B1F3A] tracking-tight">
-          Sign In to Deal Room
+          Let&apos;s Get Started
         </h2>
         <p className="mt-2 text-xs text-[#667085]">
           Confidential access for Promoters, Acquirers &amp; Institutional Partners

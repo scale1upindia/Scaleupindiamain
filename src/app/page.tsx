@@ -50,7 +50,7 @@ export default function HomePage() {
               Meet.
             </h1>
             <p className="text-base sm:text-lg text-[#D9E2EC] max-w-3xl mx-auto leading-relaxed font-normal">
-              An institutional matchmaking and transaction facilitation platform connecting verified business promoters, pre-screened acquirers, and institutional capital under a confidential tripartite charter.
+              A trusted Indian platform that connects verified business owners with genuine buyers, investors, and strategic partners — safely and confidentially.
             </p>
           </div>
 
@@ -62,18 +62,6 @@ export default function HomePage() {
             >
               <span>Explore Opportunities</span>
               <ArrowRight className="w-4 h-4 text-[#0B1F3A]" />
-            </Link>
-            <Link
-              href="/register"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white/10 hover:bg-white/15 text-white border border-white/30 text-sm font-semibold rounded-lg backdrop-blur-sm transition-all duration-200"
-            >
-              <span>Sell / Partner Business</span>
-            </Link>
-            <Link
-              href="/how-it-works"
-              className="w-full sm:w-auto text-xs font-semibold text-[#EEF5FB] hover:text-[#FDBA3B] px-4 py-2 transition-colors"
-            >
-              How Deal Rooms Work →
             </Link>
           </div>
 
@@ -110,7 +98,7 @@ export default function HomePage() {
                       Scale-up India
                     </h3>
                     <p className="text-[11px] text-[#EEF5FB] leading-relaxed">
-                      Deterministic Matching Engine • Bilateral NDAs • 12-Category VDR • Closing Deal Rooms
+                      Verified Business Matching • Bilateral NDAs • Confidential Introductions
                     </p>
                   </div>
                   <span className="text-[10px] font-bold text-[#FDBA3B] bg-white/10 py-1 px-3 rounded-full inline-block">
@@ -170,7 +158,7 @@ export default function HomePage() {
                     <CheckCircle2 className="w-4 h-4 text-[#12B76A]" />
                   </div>
                   <p className="text-xs text-[#344054] leading-relaxed">
-                    <strong className="text-[#0B1F3A]">End-to-End Orchestration:</strong> From opportunity matching to earnest token deposits, 12-category VDR due diligence, and closing records.
+                    <strong className="text-[#0B1F3A]">End-to-End Facilitation:</strong> From business matching and confidential introductions to MOU coordination and deal closure.
                   </p>
                 </div>
                 <div className="flex items-start gap-3">
@@ -376,9 +364,9 @@ export default function HomePage() {
               <div className="w-10 h-10 rounded-lg bg-[#1557A6] text-white flex items-center justify-center">
                 <FileCheck2 className="w-5 h-5 text-[#FDBA3B]" />
               </div>
-              <h3 className="text-base font-bold text-white">12-Category Virtual Data Room</h3>
+              <h3 className="text-base font-bold text-white">Protected Document Sharing</h3>
               <p className="text-xs text-[#D9E2EC] leading-relaxed">
-                Magic-byte verified document vault outside web root with SHA-256 integrity checksums and short-lived HMAC-signed download URLs.
+                Private, access-controlled document storage with integrity verification and time-limited download links for authorized parties.
               </p>
             </div>
 
@@ -396,44 +384,55 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================================
-          5. STRUCTURED 9-STEP JOURNEY (Soft Blue Section - Rhythm)
+          5. SIMPLE 4-STEP PROCESS (Soft Blue Section - Rhythm)
           ========================================================================= */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-[#EEF5FB] border-b border-[#D9E2EC]">
-        <div className="max-w-7xl mx-auto space-y-12">
+        <div className="max-w-6xl mx-auto space-y-10">
           <div className="text-center space-y-3">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A]">
-              Structured 9-Step Deal Journey
+              How It Works in 4 Simple Steps
             </h2>
             <p className="text-xs sm:text-sm text-[#667085] max-w-2xl mx-auto">
-              From onboarding through bilateral NDA, Tripartite MOU, Due Diligence, and final Share Transfer Agreement.
+              From quick sign-up to verified matching and confidential deal closure — made simple for Indian businesses.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-9 gap-3 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
-              { step: "01", title: "Registration", desc: "Intent & role onboarding" },
-              { step: "02", title: "Dossier", desc: "Statutory & financial audit" },
-              { step: "03", title: "Verification", desc: "Admin compliance review" },
-              { step: "04", title: "Matching", desc: "7-Factor synergy score" },
-              { step: "05", title: "EOI Interest", desc: "24h response SLA" },
-              { step: "06", title: "Bilateral NDA", desc: "Countersigned secrecy" },
-              { step: "07", title: "MOU & Token", desc: "Earnest deposit ledger" },
-              { step: "08", title: "Due Diligence", desc: "12-Category room audit" },
-              { step: "09", title: "Closing", desc: "Atomic settlement & STA" },
+              {
+                step: "01",
+                title: "Quick Sign Up",
+                desc: "Create your account as a Business Owner, Buyer / Investor, or Partner in seconds.",
+              },
+              {
+                step: "02",
+                title: "Simple 1-Step Form",
+                desc: "Share your basic business or investment details in one short, easy form.",
+              },
+              {
+                step: "03",
+                title: "Verification & Match",
+                desc: "Our team verifies your profile and connects you with genuine, relevant matches.",
+              },
+              {
+                step: "04",
+                title: "Confidential Deal Closure",
+                desc: "Discuss terms privately with full confidentiality and close your deal smoothly.",
+              },
             ].map((item) => (
               <div
                 key={item.step}
-                className="bg-white p-4 rounded-xl border border-[#D9E2EC] shadow-sm flex flex-col justify-between hover:border-[#2878C8] transition-colors"
+                className="bg-white p-6 rounded-xl border border-[#D9E2EC] shadow-sm flex flex-col justify-between hover:border-[#2878C8] transition-colors"
               >
                 <div>
-                  <span className="text-xs font-black text-[#1557A6] block mb-1">
-                    {item.step}
+                  <span className="text-xs font-black text-[#1557A6] block mb-2">
+                    STEP {item.step}
                   </span>
-                  <h4 className="text-xs font-bold text-[#0B1F3A] leading-tight">
+                  <h4 className="text-sm font-bold text-[#0B1F3A] leading-tight">
                     {item.title}
                   </h4>
                 </div>
-                <p className="text-[10px] text-[#667085] mt-2 leading-relaxed">{item.desc}</p>
+                <p className="text-xs text-[#667085] mt-2.5 leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>

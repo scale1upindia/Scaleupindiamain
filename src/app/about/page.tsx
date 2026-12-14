@@ -56,7 +56,7 @@ export default function AboutPage() {
             <Users className="w-6 h-6 text-[#2878C8]" />
             <h3 className="text-sm font-bold text-slate-900">End-to-End Facilitation</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              From business profiling to due diligence room access, valuation support, and share transfer agreements.
+              From business profiling and verified matchmaking to confidential introductions and share transfer agreements.
             </p>
           </div>
         </div>
